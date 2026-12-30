@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>i20 N Line N8 DCT explorer</title>
+<meta name="claude:search" content="Interactive 3D parts explorer for a 2021 Hyundai i20 N Line N8 DCT hatchback. Tap any part inside or outside to see its name and what it does, open doors and bonnet, look from the driver's seat, explode the car, and run a slow-motion engine and 7-speed dual-clutch gearbox simulation. Works like a car anatomy viewer or 3D car configurator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dcdad5,#17171a);--panel:light-dark(#fff,#232327);--ink:light-dark(#17171a,#f3f2ee);--soft:light-dark(#5b5a57,#b3b1ab);--line:light-dark(#c9c6bf,#3b3b41);--fill:light-dark(#efede8,#303036);--red:light-dark(#c0102a,#e2324a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 "Saira Semi Condensed","Arial Narrow",system-ui,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--fill);font-weight:500;cursor:pointer;touch-action:manipulation;white-space:nowrap}
+button[aria-pressed=true],button[aria-selected=true]{background:var(--red);border-color:var(--red);color:#fff}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{height:100%;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr)}
+#stage{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 50% 38%,light-dark(#d3d2ce,#3a3b40),light-dark(#8d8c89,#0f0f11))}
+#stage canvas{display:block;position:absolute;inset:0;touch-action:none;outline-offset:-3px}
+#home{position:absolute;z-index:2;left:8px;top:8px;min-height:44px;display:flex;align-items:center;padding:0 12px;border-radius:6px;background:var(--panel);color:var(--ink);text-decoration:none;font-weight:600}
+h1{position:absolute;left:8px;top:60px;margin:0;padding:5px 9px;border-radius:6px;background:color-mix(in srgb,var(--panel) 78%,transparent);font-size:21px;line-height:1.1;font-weight:700;pointer-events:none}
+h1 small{display:block;margin-top:3px;font-size:14px;font-weight:400;color:var(--soft)}
+#wait{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;color:var(--soft)}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:2px 8px;border-radius:4px;font-size:14px;transform:translate(12px,-130%);display:none;white-space:nowrap}
+#card{position:absolute;left:10px;right:10px;bottom:10px;max-width:460px;background:var(--panel);border-radius:10px;padding:12px 14px;box-shadow:0 6px 24px #0004}
+#card h2{margin:0;font-size:20px;line-height:1.15;padding-right:44px}
+#card p{margin:4px 0 10px}#card .sys{margin:0;color:var(--red);font-size:14px;font-weight:600}
+#card .x{position:absolute;right:6px;top:6px;border:0;background:none;font-size:24px;width:44px;padding:0}
+.row{display:flex;gap:8px;align-items:center}
+.scroll{overflow-x:auto;scrollbar-width:none;padding:3px}.scroll>*{flex:none}
+#undo{position:absolute;right:10px;top:10px}
+</style>
+<div id="app">
+<main id="stage">
+  <a id="home" href="../">← Home</a>
+<h1>i20 N Line N8 DCT, 2021<small id="hint">Tap any part to identify it</small></h1>
+  <div id="wait">Building the car…</div>
+  <div id="tip"></div>
+  <button id="undo" hidden>Show all</button>
+  <section id="card" aria-live="polite" hidden>
+    <button class="x" id="close" aria-label="Close">×</button>
+    <p class="sys" id="csys"></p><h2 id="cname"></h2><p id="cdesc"></p>
+    <div class="row scroll"><button id="bspot" aria-pressed="false">See through car</button><button id="bhide">Hide part</button><button id="bzoom">Zoom in</button></div>
+  </section>
+</main>
+<style>
+#dock{background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+#tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:6px 10px}
+#tabs button{padding:0 4px}#gears{gap:6px}#p-drive .scroll button{padding:0 12px;min-width:42px}#p-drive .scroll{gap:6px}
+.pane{padding:8px 10px 2px;display:grid;gap:8px}.pane[hidden]{display:none}
+label{font-size:15px;color:var(--soft)}
+input[type=range]{flex:1;height:44px;accent-color:var(--red);margin:0}
+.sw{width:44px;padding:0;border-radius:50%;border:3px solid var(--panel);box-shadow:0 0 0 1px var(--line)}.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--red);border-color:var(--panel)}
+#read{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;font-size:14px;color:var(--soft);line-height:1.1}
+#read b{display:block;font-size:26px;color:var(--ink);font-variant-numeric:tabular-nums}
+#modes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.hold{flex:1;min-height:52px;user-select:none;-webkit-user-select:none;touch-action:none}
+.hold.on{background:var(--red);color:#fff}
+#q{width:100%;height:44px;font-size:16px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--fill)}
+#list{height:34vh;overflow-y:auto;overscroll-behavior:contain}
+#list h3{margin:0;padding:10px 4px 4px;font-size:15px;color:var(--red);position:sticky;top:0;background:var(--panel)}
+#list button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;font-weight:400;white-space:normal}
+.note{margin:0;font-size:14px;color:var(--soft)}
+@media(min-width:900px){#app{grid-template:minmax(0,1fr)/minmax(0,1fr) 380px}#dock{border-top:0;border-left:1px solid var(--line);display:flex;flex-direction:column;padding:8px 6px;overflow:auto}#tabs{order:-1}.pane .scroll{flex-wrap:wrap}#p-parts{flex:1;grid-template-rows:auto auto minmax(0,1fr);min-height:0}#p-parts[hidden]{display:none}#list{height:auto}#card{left:16px;bottom:16px}h1{font-size:28px}}
+@media(max-height:560px) and (max-width:899px){#list{height:26vh}#app{grid-template:minmax(0,1fr)/minmax(0,1fr) 340px}#dock{overflow:auto}}
+</style>
+<aside id="dock">
+  <div class="pane" id="p-look">
+    <div class="row scroll" id="views"></div>
+    <div class="row"><label for="exp">Pull apart</label><input type="range" id="exp" min="0" max="100" value="0"></div>
+    <div class="row scroll" id="paints"></div>
+    <p class="note">Unofficial model with simplified styling. Not affiliated with Hyundai.</p>
+  </div>
+  <div class="pane" id="p-operate" hidden>
+    <div class="row scroll" id="opens"></div>
+    <div class="row scroll" id="lamps"></div>
+    <div class="row"><label for="steer">Steer</label><input type="range" id="steer" min="-100" max="100" value="0"></div>
+  </div>
+  <div class="pane" id="p-drive" hidden>
+    <div id="read"><span><b id="r-s">0</b>km/h</span><span><b id="r-r">0</b>rpm</span><span><b id="r-g">P</b>gear</span><span><b id="r-c">–</b>clutch</span></div>
+    <div class="row scroll"><button id="start" aria-pressed="false">Start</button><span class="row" id="gears"></span><button id="pdn" aria-label="Paddle, downshift">−</button><button id="pup" aria-label="Paddle, upshift">+</button></div>
+    <div id="modes" role="group" aria-label="Drive mode"></div>
+    <div class="row"><button class="hold" id="brake">Hold to brake</button><button class="hold" id="gas">Hold to accelerate</button></div>
+    <p class="note">Motion is slowed so you can follow it. Gear ratios are approximate.</p>
+  </div>
+  <div class="pane" id="p-parts" hidden>
+    <input id="q" type="search" placeholder="Search parts, e.g. turbo" aria-label="Search parts" autocomplete="off">
+    <p class="note" id="count"></p>
+    <div id="list"></div>
+  </div>
+  <div id="tabs" role="tablist"><button role="tab" data-p="look" aria-selected="true">Look</button><button role="tab" data-p="operate" aria-selected="false">Operate</button><button role="tab" data-p="drive" aria-selected="false">Drive</button><button role="tab" data-p="parts" aria-selected="false">Parts</button></div>
+</aside>
+</div>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="parts.js"></script>
+<script src="car.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

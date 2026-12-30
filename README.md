@@ -6,7 +6,9 @@ Unofficial, with simplified styling. Not affiliated with Hyundai.
 
 ## Files
 
-- `site/` – the page. Plain HTML and JavaScript, no build step.
+- `site/index.html` – landing page with two buttons
+- `site/listing/` – listing details and photos
+- `site/model/` – the 3D explorer. Plain HTML and JavaScript, no build step.
   - `parts.js` – names and descriptions
   - `car.js` – the 3D model
   - `app.js` – views, controls and the driving simulation
